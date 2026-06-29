@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Perfil {
+  id       Int       @id @default(autoincrement())
+  nombre   String    @unique
+  usuarios Usuario[]
+}
+
+model Usuario {
+  id             Int     @id @default(autoincrement())
+  nombreCompleto String
+  email          String  @unique
+  password       String
+  activo         Boolean @default(true)
+
+  perfilId Int
+  perfil   Perfil @relation(fields: [perfilId], references: [id])
+  arriendos Arriendo[]
+}
+
+model TipoVehiculo {
+  id           Int        @id @default(autoincrement())
+  nombre       String     @unique
+  valorDiario  Int
+  vehiculos    Vehiculo[]
+}
+
+model Vehiculo {
+  id          Int      @id @default(autoincrement())
+  patente     String   @unique
+  marca       String
+  modelo      String
+  anio        Int
+  estado      String   @default("disponible")
+  fotografia  String?
+
+  tipoId Int
+  tipo   TipoVehiculo @relation(fields: [tipoId], references: [id])
+
+  arriendos Arriendo[]
+}
+
+model Cliente {
+  id              Int        @id @default(autoincrement())
+  nombreCompleto  String
+  rut             String     @unique
+  email           String
+  telefono        String
+  arriendos       Arriendo[]
+}
+
+model Arriendo {
+  id                Int       @id @default(autoincrement())
+  fechaInicio       DateTime
+  fechaTermino      DateTime
+  fechaEntrega      DateTime?
+  fechaRecepcion    DateTime?
+  fotoEntrega       String?
+  fotoRecepcion     String?
+  valorTotal        Int
+  finalizado        Boolean   @default(false)
+
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  clienteId Int
+  cliente   Cliente @relation(fields: [clienteId], references: [id])
+
+  vehiculoId Int
+  vehiculo   Vehiculo @relation(fields: [vehiculoId], references: [id])
+}
+
